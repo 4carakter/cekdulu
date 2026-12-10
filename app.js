@@ -97,7 +97,7 @@ function normalize(tokenPayload, infoPayload) {
   const tx24 = (top.transactions && top.transactions.h24) || {};
   return {
     name: info.name || t.name || "Unknown",
-    symbol: info.symbol || t.symbol || "?",
+    symbol: String(info.symbol || t.symbol || "?").toUpperCase(),
     address: t.address || info.address || "",
     image: info.image_url || null,
     priceUsd: num(t.price_usd),
