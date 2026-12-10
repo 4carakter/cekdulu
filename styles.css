@@ -33,7 +33,7 @@ label input,label select{display:block;width:100%;margin-top:6px;padding:12px 14
 .verdict.red{border-color:var(--red)} .verdict.yellow{border-color:var(--yellow)} .verdict.green{border-color:var(--green)}
 .verdict-head{display:flex;gap:14px;align-items:center}
 .verdict-head h2{margin:0}
-.verdict-head p{margin:2px 0 0}
+.verdict-head p{margin:2px 0 0;word-break:break-all}
 .token-icon{width:52px;height:52px;border-radius:50%;background:var(--card2)}
 .traffic{margin-left:auto;display:flex;flex-direction:column;gap:5px;background:#0a0f1c;border:1px solid var(--border);border-radius:12px;padding:8px}
 .lamp{width:20px;height:20px;border-radius:50%;background:#2a3852;opacity:.35}
