@@ -90,8 +90,12 @@ any wallet interaction, which is the moment Indonesian retail users get hurt.
 
 ## Screenshots
 
-_TODO before submission: add 2–4 screenshots/GIFs (home, green verdict,
-red verdict, rupiah simulator) under `docs/` and embed them here._
+Real phone screenshots from the live app, checked with a CoinGecko Analyst
+key on 10 Dec 2026 (BONK: yellow verdict, GT Score 61/100):
+
+| Verdict | Rupiah simulator + WhatsApp share | Your own CoinGecko key |
+|---|---|---|
+| ![BONK yellow verdict](docs/verdict-bonk.jpg) | ![Rupiah simulator](docs/rupiah-simulator.jpg) | ![CoinGecko API key settings](docs/coingecko-key.jpg) |
 
 ## Disclaimer
 

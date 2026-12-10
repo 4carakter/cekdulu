@@ -382,8 +382,8 @@ if (typeof document !== "undefined") {
     $("checksList").innerHTML = last.checks.map((c) =>
       "<li><span class='check-icon'>" + icons[c.level] + "</span><div><strong>" +
       c[lang][0] + "</strong><span>" + c[lang][1] + "</span></div></li>").join("");
-    $("sourceMode").textContent = last.source === "key" ? t().sourceKey : t().sourcePublic;
-    $("checkedAt").textContent = t().checkedAt + " " +
+    $("sourceMode").textContent = " · " + (last.source === "key" ? t().sourceKey : t().sourcePublic);
+    $("checkedAt").textContent = " · " + t().checkedAt + " " +
       last.at.toLocaleString(lang === "id" ? "id-ID" : "en-GB");
     $("waShare").href = "https://wa.me/?text=" + encodeURIComponent(shareText());
     renderSim();
