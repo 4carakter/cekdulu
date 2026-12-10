@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CekDulu — Cek token Solana sebelum beli</title>
+<meta name="description" content="Paste a Solana token address and get a plain-language safety check in rupiah, powered by CoinGecko onchain data.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🛡️ <strong>CekDulu</strong></div>
+  <div class="top-actions">
+    <button id="langToggle" class="ghost" type="button">EN</button>
+    <button id="settingsToggle" class="ghost" type="button">⚙️ API key</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="heroTitle">Dapat tips token dari grup chat?</h1>
+    <p class="sub" data-i18n="heroSub">Tempel alamat token Solana-nya di sini. Dalam beberapa detik kamu dapat lampu merah / kuning / hijau dalam bahasa sehari-hari — plus simulasi pakai rupiah, bukan dolar.</p>
+    <form id="checkForm" class="check-form">
+      <input id="addressInput" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+             placeholder="Alamat token Solana (contoh: DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263)">
+      <button id="checkBtn" type="submit" data-i18n="checkBtn">Cek dulu</button>
+    </form>
+    <div class="examples">
+      <span data-i18n="tryExample">Coba contoh:</span>
+      <button type="button" class="chip" data-address="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+      <button type="button" class="chip" data-address="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
+      <button type="button" class="chip" data-address="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </section>
+
+  <section id="settings" class="card hidden">
+    <h2 data-i18n="settingsTitle">CoinGecko API key (opsional)</h2>
+    <p data-i18n="settingsBody">Tanpa key, CekDulu memakai API publik GeckoTerminal (data onchain CoinGecko, rate limit kecil). Dengan key CoinGecko — demo gratis atau Analyst dari hackathon — data diambil langsung dari CoinGecko API. Key hanya disimpan di browser kamu, tidak pernah dikirim ke server kami (kami tidak punya server).</p>
+    <label><span data-i18n="keyLabel">API key</span>
+      <input id="apiKeyInput" type="password" autocomplete="off" placeholder="CG-...">
+    </label>
+    <label><span data-i18n="planLabel">Jenis key</span>
+      <select id="planSelect">
+        <option value="pro">Analyst / Lite / Pro (pro-api.coingecko.com)</option>
+        <option value="demo">Demo gratis (api.coingecko.com)</option>
+      </select>
+    </label>
+    <div class="row">
+      <button id="saveKeyBtn" type="button" data-i18n="saveKey">Simpan di browser ini</button>
+      <button id="clearKeyBtn" type="button" class="ghost" data-i18n="clearKey">Hapus key</button>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div id="verdictCard" class="card verdict">
+      <div class="verdict-head">
+        <img id="tokenIcon" alt="" class="token-icon hidden">
+        <div>
+          <h2 id="tokenName">—</h2>
+          <p id="tokenMeta" class="muted">—</p>
+        </div>
+        <div id="trafficLight" class="traffic" aria-hidden="true">
+          <span class="lamp red"></span><span class="lamp yellow"></span><span class="lamp green"></span>
+        </div>
+      </div>
+      <p id="verdictTitle" class="verdict-title">—</p>
+      <p id="verdictBody">—</p>
+      <div class="stats">
+        <div><span class="stat-label" data-i18n="price">Harga</span><strong id="statPrice">—</strong></div>
+        <div><span class="stat-label" data-i18n="liquidity">Likuiditas pool</span><strong id="statLiquidity">—</strong></div>
+        <div><span class="stat-label" data-i18n="holders">Pemegang</span><strong id="statHolders">—</strong></div>
+        <div><span class="stat-label" data-i18n="gtScore">GT Score</span><strong id="statGt">—</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="checksTitle">Kenapa begitu? Ini rinciannya</h2>
+      <ul id="checksList" class="checks"></ul>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="simTitle">Simulasi rupiah</h2>
+      <p class="muted" data-i18n="simBody">Kalau kamu beli sebesar ini sekarang, kira-kira dapat berapa token — dan kalau langsung dijual lagi, sisa berapa? Ini perkiraan dari kedalaman pool, bukan janji harga.</p>
+      <label><span data-i18n="simAmount">Jumlah beli (Rp)</span>
+        <input id="simAmount" type="number" min="10000" step="10000" value="100000">
+      </label>
+      <div class="stats">
+        <div><span class="stat-label" data-i18n="simTokens">Token didapat ±</span><strong id="simTokens">—</strong></div>
+        <div><span class="stat-label" data-i18n="simImpact">Geseran harga ±</span><strong id="simImpact">—</strong></div>
+        <div><span class="stat-label" data-i18n="simBack">Jual balik langsung ±</span><strong id="simBack">—</strong></div>
+      </div>
+      <p id="simNote" class="muted"></p>
+    </div>
+
+    <div class="card share">
+      <h2 data-i18n="shareTitle">Kirim ke grup yang ngasih tips</h2>
+      <p class="muted" data-i18n="shareBody">Satu ketukan, ringkasannya siap ditempel di WhatsApp.</p>
+      <div class="row">
+        <a id="waShare" class="button wa" target="_blank" rel="noopener" data-i18n="shareWa">Kirim via WhatsApp</a>
+        <button id="copyShare" type="button" class="ghost" data-i18n="shareCopy">Salin ringkasan</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><span data-i18n="attribution">Data onchain:</span> <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> / <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> · <span id="sourceMode"></span> · <span id="checkedAt"></span></p>
+    <p class="muted" data-i18n="disclaimer">CekDulu alat bantu cek, bukan nasihat keuangan. Lampu hijau bukan berarti harga akan naik; lampu merah berarti ada risiko nyata yang terlihat di data. Keputusan tetap di tanganmu.</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
