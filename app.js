@@ -444,7 +444,7 @@ if (typeof document !== "undefined") {
     } finally { $("checkBtn").disabled = false; }
   });
 
-  document.querySelectorAll(".chip").forEach((chip) =>
+  document.querySelectorAll(".chip[data-address]").forEach((chip) =>
     chip.addEventListener("click", () => {
       $("addressInput").value = chip.dataset.address;
       $("checkForm").requestSubmit();
