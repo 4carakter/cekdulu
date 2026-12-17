@@ -341,12 +341,14 @@ if (typeof document !== "undefined") {
     try { return JSON.parse(localStorage.getItem("cekdulu.history") || "[]"); }
     catch { return []; }
   }
+  let historyCache = null;
   function saveHistory(entry) {
-    localStorage.setItem("cekdulu.history", JSON.stringify(pushHistory(loadHistory(), entry)));
+    historyCache = pushHistory(historyCache || loadHistory(), entry);
+    try { localStorage.setItem("cekdulu.history", JSON.stringify(historyCache)); } catch {}
     renderHistory();
   }
   function renderHistory() {
-    const items = loadHistory();
+    const items = historyCache || loadHistory();
     $("history").classList.toggle("hidden", items.length === 0);
     const dots = { red: "🔴", yellow: "🟡", green: "🟢" };
     $("historyList").innerHTML = "";
@@ -466,7 +468,8 @@ if (typeof document !== "undefined") {
     $("status").textContent = t().keyCleared;
   });
   $("historyClear").addEventListener("click", () => {
-    localStorage.removeItem("cekdulu.history");
+    historyCache = [];
+    try { localStorage.removeItem("cekdulu.history"); } catch {}
     renderHistory();
   });
   $("copyShare").addEventListener("click", async () => {
