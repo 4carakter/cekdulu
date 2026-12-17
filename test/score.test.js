@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("node:assert");
-const { isSolanaAddress, normalize, evaluate, verdictOf, simulate } = require("../app.js");
+const { isSolanaAddress, normalize, evaluate, verdictOf, simulate, pushHistory } = require("../app.js");
 
 assert.equal(isSolanaAddress("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"), true);
 assert.equal(isSolanaAddress("0x1234"), false);
@@ -55,5 +55,15 @@ const simThin = simulate(16000000, 16000, 0.01, 2000);
 assert.ok(simThin.impactPct > 40);
 assert.ok(simThin.backIdr <= 16000000 / 2);
 assert.equal(simulate(0, 16000, 0.01, 2000), null);
+
+// pushHistory: newest first, dedupes by address, caps at 5
+let hist = [];
+for (let i = 1; i <= 7; i++) hist = pushHistory(hist, { address: "A" + i, symbol: "S" + i, verdict: "yellow" });
+assert.equal(hist.length, 5);
+assert.equal(hist[0].address, "A7");
+hist = pushHistory(hist, { address: "A5", symbol: "S5", verdict: "green" });
+assert.equal(hist[0].address, "A5");
+assert.equal(hist.filter((e) => e.address === "A5").length, 1);
+assert.equal(pushHistory(null, { address: "X" }).length, 1);
 
 console.log("all tests passed");

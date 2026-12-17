@@ -8,6 +8,7 @@ const I18N = {
     heroTitle: "Dapat tips token dari grup chat?",
     heroSub: "Tempel alamat token Solana-nya di sini. Dalam beberapa detik kamu dapat lampu merah / kuning / hijau dalam bahasa sehari-hari — plus simulasi pakai rupiah, bukan dolar.",
     checkBtn: "Cek dulu", tryExample: "Coba contoh:",
+    historyTitle: "Terakhir dicek:", historyClear: "Hapus riwayat",
     settingsTitle: "CoinGecko API key (opsional)",
     settingsBody: "Tanpa key, CekDulu memakai API publik GeckoTerminal (data onchain CoinGecko, rate limit kecil). Dengan key CoinGecko — demo gratis atau Analyst dari hackathon — data diambil langsung dari CoinGecko API. Key hanya disimpan di browser kamu, tidak pernah dikirim ke server kami (kami tidak punya server).",
     keyLabel: "API key", planLabel: "Jenis key", saveKey: "Simpan di browser ini", clearKey: "Hapus key",
@@ -42,6 +43,7 @@ const I18N = {
     heroTitle: "Got a token tip from a group chat?",
     heroSub: "Paste the Solana token address here. In seconds you get a red / yellow / green light in plain language — plus a simulation in rupiah, not dollars.",
     checkBtn: "Check first", tryExample: "Try an example:",
+    historyTitle: "Recently checked:", historyClear: "Clear history",
     settingsTitle: "CoinGecko API key (optional)",
     settingsBody: "Without a key, CekDulu uses the public GeckoTerminal API (CoinGecko onchain data, small rate limit). With a CoinGecko key — free demo or hackathon Analyst — data comes straight from the CoinGecko API. Your key is stored only in your browser and never sent to our server (we don't have one).",
     keyLabel: "API key", planLabel: "Key type", saveKey: "Save in this browser", clearKey: "Remove key",
@@ -255,8 +257,16 @@ function simulate(amountIdr, idrPerUsd, priceUsd, liquidityUsd) {
   return { tokens, impactPct, backIdr };
 }
 
+/* Recent-checks history: newest first, one entry per address, capped.
+   Pure so it is unit-tested; the browser persists it in localStorage. */
+function pushHistory(list, entry, max = 5) {
+  const rest = (Array.isArray(list) ? list : [])
+    .filter((e) => e && e.address && e.address !== entry.address);
+  return [entry, ...rest].slice(0, max);
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { isSolanaAddress, normalize, evaluate, verdictOf, simulate };
+  module.exports = { isSolanaAddress, normalize, evaluate, verdictOf, simulate, pushHistory };
 }
 
 /* ---------- browser app ---------- */
@@ -323,7 +333,34 @@ if (typeof document !== "undefined") {
     if (!record.address) record.address = address;
     const checks = evaluate(record, Date.now());
     last = { record, checks, verdict: verdictOf(checks), idrPerUsd, source: cfg.source, at: new Date() };
+    saveHistory({ address: record.address, symbol: record.symbol, verdict: last.verdict, at: last.at.getTime() });
     render();
+  }
+
+  function loadHistory() {
+    try { return JSON.parse(localStorage.getItem("cekdulu.history") || "[]"); }
+    catch { return []; }
+  }
+  function saveHistory(entry) {
+    localStorage.setItem("cekdulu.history", JSON.stringify(pushHistory(loadHistory(), entry)));
+    renderHistory();
+  }
+  function renderHistory() {
+    const items = loadHistory();
+    $("history").classList.toggle("hidden", items.length === 0);
+    const dots = { red: "🔴", yellow: "🟡", green: "🟢" };
+    $("historyList").innerHTML = "";
+    items.forEach((e) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip";
+      b.textContent = (dots[e.verdict] || "⚪") + " " + e.symbol;
+      b.title = e.address;
+      b.addEventListener("click", () => {
+        $("addressInput").value = e.address;
+        $("checkForm").requestSubmit();
+      });
+      $("historyList").appendChild(b);
+    });
   }
 
   function shareText() {
@@ -428,6 +465,10 @@ if (typeof document !== "undefined") {
     $("apiKeyInput").value = "";
     $("status").textContent = t().keyCleared;
   });
+  $("historyClear").addEventListener("click", () => {
+    localStorage.removeItem("cekdulu.history");
+    renderHistory();
+  });
   $("copyShare").addEventListener("click", async () => {
     await navigator.clipboard.writeText(shareText());
     $("status").textContent = t().copied;
@@ -438,4 +479,5 @@ if (typeof document !== "undefined") {
     $("planSelect").value = localStorage.getItem("cekdulu.cgPlan") || "pro";
   }
   applyLang();
+  renderHistory();
 }

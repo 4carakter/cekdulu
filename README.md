@@ -12,7 +12,9 @@ get, in seconds and in plain Indonesian (English toggle included):
 - prices and liquidity in **rupiah first**, dollars second;
 - a **rupiah simulator**: "buy Rp100.000 — how many tokens, how much does my
   own buy move the price, and what is left if I sell straight back?";
-- a **one-tap WhatsApp summary** to send back to the group that tipped you.
+- a **one-tap WhatsApp summary** to send back to the group that tipped you;
+- a **recent-checks history** (last 5 tokens, with their traffic light) saved
+  in your browser — tap one to re-check it instantly, clear it any time.
 
 Built for the Superteam Earn **Long Tail: Consumer Apps with CoinGecko Data**
 track (CoinGecko × Superteam Solana Hackathon, Dec 2026), from scratch during
